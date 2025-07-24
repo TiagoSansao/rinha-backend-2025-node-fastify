@@ -1,15 +1,18 @@
-import Fastify from 'fastify';
+import Fastify from "fastify";
+import { paymentRoutes } from "./payments/controller";
 
-const fastify = Fastify({
+const server = Fastify({
   logger: true,
 });
 
-const PORT = 3000;
-fastify.listen({ port: PORT }, (err, address) => {
+server.register(paymentRoutes);
+
+const PORT = Number(process.env.PORT) || 3000;
+server.listen({ port: PORT }, (err, address) => {
   if (err) {
-    fastify.log.error(err);
+    server.log.error(err);
     process.exit(1);
   }
 
-  fastify.log.info(`API is listening at ${address}.`);
+  server.log.info(`API is listening at ${address}.`);
 });
