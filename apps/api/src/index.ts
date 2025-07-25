@@ -1,5 +1,6 @@
 import Fastify from "fastify";
-import { paymentRoutes } from "./payments/controller";
+import "dotenv/config";
+import { paymentRoutes } from "./payments/payments.controller";
 
 const server = Fastify({
   logger: true,
