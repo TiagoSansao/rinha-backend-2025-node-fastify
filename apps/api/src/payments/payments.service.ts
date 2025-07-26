@@ -12,7 +12,7 @@ async function enqueuePayment(
     amount,
   };
 
-  await queue.add("payment-job", jobData);
+  await queue.add("payment-job", jobData, { attempts: 3 });
 
   return;
 }
