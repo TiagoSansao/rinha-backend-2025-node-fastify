@@ -1,5 +1,5 @@
 import { Job, Worker, WorkerOptions } from "bullmq";
-import { QueueName } from "../../../packages/shared/src/types/queueName.enum";
+import { QueueName } from "@repo/shared/src/types/queueName.enum";
 import IORedis from "ioredis";
 
 interface PaymentProcessorRequestBody {

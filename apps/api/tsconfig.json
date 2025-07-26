@@ -10,9 +10,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": [
-    "src",
-    "../worker/index.ts",
-    "../../packages/shared/src/types/queueName.enum.ts"
-  ]
+  "include": ["src"]
 }
