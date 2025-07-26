@@ -3,7 +3,7 @@ import {
   FastifyPluginAsync,
   FastifyPluginOptions,
 } from "fastify";
-import { enqueuePayment } from "./service";
+import { enqueuePayment } from "./payments.service";
 
 interface PaymentRequestBody {
   correlationId: string;

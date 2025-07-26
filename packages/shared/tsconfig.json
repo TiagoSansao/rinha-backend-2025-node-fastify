@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "target": "es2019",
+    "module": "commonjs" // Or "esnext" depending on your needs. For type sharing, it often doesn't matter as much.
+  },
+  "include": ["src/**/*.ts"]
+}

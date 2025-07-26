@@ -32,15 +32,34 @@ importers:
 
   apps/api:
     dependencies:
+      '@repo/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       bullmq:
-        specifier: ^5.56.5
-        version: 5.56.5
+        specifier: ^5.56.7
+        version: 5.56.7
       dotenv:
         specifier: ^17.2.1
         version: 17.2.1
       fastify:
         specifier: ^5.4.0
         version: 5.4.0
+    devDependencies:
+      '@types/node':
+        specifier: ^24.1.0
+        version: 24.1.0
+      ts-node-dev:
+        specifier: ^2.0.0
+        version: 2.0.0(@types/node@24.1.0)(typescript@5.8.3)
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
+
+  apps/worker:
+    dependencies:
+      bullmq:
+        specifier: ^5.56.7
+        version: 5.56.7
       ioredis:
         specifier: ^5.6.1
         version: 5.6.1
@@ -54,6 +73,8 @@ importers:
       typescript:
         specifier: ^5.8.3
         version: 5.8.3
+
+  packages/shared: {}
 
 packages:
 
@@ -354,8 +375,8 @@ packages:
   buffer-from@1.1.2:
     resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}
 
-  bullmq@5.56.5:
-    resolution: {integrity: sha512-nhcVxoE9Y0YUuNYtvaD+N0Bk2kqcU+rXzJwdQIr8i8qC/fxoghwUYb9a+CidTv24pi1eqstLnBoa8xkR/P7Mdw==}
+  bullmq@5.56.7:
+    resolution: {integrity: sha512-Aa4Y7rmkuZOuyHvitGd2rSETgQ0SMawPD0XVsU9gAUg9Q4bwNpSD9ZDVcWGhfAQAUZFJH82JUmLsm0B59Prmtg==}
 
   callsites@3.1.0:
     resolution: {integrity: sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==}
@@ -1364,7 +1385,7 @@ snapshots:
 
   buffer-from@1.1.2: {}
 
-  bullmq@5.56.5:
+  bullmq@5.56.7:
     dependencies:
       cron-parser: 4.9.0
       ioredis: 5.6.1

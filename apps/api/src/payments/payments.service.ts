@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import { QueueName } from "../shared/queueName.enum";
+import { QueueName } from "@repo/shared/dist/types/queueName.enum";
 
 const queue = new Queue(QueueName.PAYMENTS);
 

@@ -1,5 +1,5 @@
 import { Job, Worker, WorkerOptions } from "bullmq";
-import { QueueName } from "../shared/queueName.enum";
+import { QueueName } from "../../../packages/shared/src/types/queueName.enum";
 import IORedis from "ioredis";
 
 interface PaymentProcessorRequestBody {
@@ -14,7 +14,6 @@ const workerOptions: WorkerOptions = {
   connection,
 };
 
-// TODO: Consider putting the worker in a different module. So the API won't suffer from heavy processing
 const worker = new Worker(
   QueueName.PAYMENTS,
   async (job: Job) => {
@@ -37,7 +36,10 @@ const worker = new Worker(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-    } catch (error: unknown) {}
+    } catch (error: unknown) {
+      console.error(error);
+      // TODO: tratativa em caso de erro, DLQ
+    }
   },
   workerOptions,
 );
