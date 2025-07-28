@@ -8,7 +8,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "api": "pnpm --filter api",
-    "worker": "pnpm --filter worker"
+    "worker": "pnpm --filter worker",
+    "shared": "pnpm --filter shared"
   },
   "keywords": [],
   "author": "",

@@ -1,8 +1,14 @@
 import { Job, Worker, WorkerOptions } from "bullmq";
-import { QueueName } from "@repo/shared/src/types/queueName.enum";
+import {
+  ProcessedPayment,
+  connectToDatabase,
+  QueueName,
+  PaymentProcessor,
+} from "@repo/shared/src";
 import IORedis from "ioredis";
 import "dotenv/config";
 import { PaymentProcessorIntegrationError } from "./errors/paymentProcessorIntegrationError";
+import { Db } from "mongodb";
 
 interface PaymentProcessorRequestBody {
   correlationId: string;
@@ -21,30 +27,47 @@ const workerOptions: WorkerOptions = {
 const worker = new Worker(
   QueueName.PAYMENTS,
   async (job: Job) => {
-    const { PROCESSOR_DEFAULT_URL, PROCESSOR_FALLBACK_URL } = process.env;
+    try {
+      const { PROCESSOR_DEFAULT_URL, PROCESSOR_FALLBACK_URL } = process.env;
 
-    if (!PROCESSOR_DEFAULT_URL || !PROCESSOR_FALLBACK_URL)
-      throw new Error(
-        "Missing PROCESSOR_DEFAULT_URL or PROCESSOR_FALLBACK_URL environment variables.",
-      );
+      if (!PROCESSOR_DEFAULT_URL || !PROCESSOR_FALLBACK_URL)
+        throw new Error(
+          "Missing PROCESSOR_DEFAULT_URL or PROCESSOR_FALLBACK_URL environment variables.",
+        );
 
-    const body: PaymentProcessorRequestBody = {
-      correlationId: job.data.correlationId,
-      amount: job.data.amount,
-      requestedAt: new Date().toISOString(),
-    };
+      const body: PaymentProcessorRequestBody = {
+        correlationId: job.data.correlationId,
+        amount: job.data.amount,
+        requestedAt: new Date().toISOString(),
+      };
 
-    console.log(body);
+      console.log(body);
 
-    const response = await fetch(`${PROCESSOR_DEFAULT_URL}/payments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+      const response = await fetch(`${PROCESSOR_DEFAULT_URL}/payments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
 
-    if (!response.ok) {
-      // TODO: Depending o the response status code, switch to fallback
-      throw new PaymentProcessorIntegrationError(response);
+      if (!response.ok) {
+        // TODO: Depending o the response status code, switch to fallback
+        console.log(response);
+        throw new PaymentProcessorIntegrationError(response);
+      }
+
+      const processedPayment: ProcessedPayment = {
+        amount: job.data.amount,
+        processedBy: PaymentProcessor.DEFAULT_PAYMENT_PROCESSOR,
+        processedDate: new Date(),
+      };
+
+      const database: Db = await connectToDatabase();
+      database.collection("processedPayments").insertOne(processedPayment);
+    } catch (error: unknown) {
+      if (error instanceof PaymentProcessorIntegrationError) throw error;
+
+      console.log(error);
+      throw error;
     }
   },
   workerOptions,

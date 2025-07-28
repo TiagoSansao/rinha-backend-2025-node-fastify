@@ -1,5 +1,6 @@
 {
   "name": "@repo/shared",
+  "private": true,
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -12,6 +13,11 @@
   "license": "ISC",
   "packageManager": "pnpm@10.13.1",
   "devDependencies": {
+    "@types/node": "^24.1.0",
     "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.1",
+    "mongodb": "^6.18.0"
   }
 }

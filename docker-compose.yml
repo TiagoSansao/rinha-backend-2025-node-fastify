@@ -20,6 +20,16 @@ services:
           cpus: "0.3"
           memory: "60MB"
 
+  database:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    networks:
+      - rinha-net
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: sansao
+      MONGO_INITDB_ROOT_PASSWORD: senhatop
+
   api01: &api
     image: d4vz/rinha-backend-2025
     hostname: api01
@@ -36,6 +46,8 @@ services:
       - rinha-net
     depends_on:
       cache:
+        condition: service_healthy
+      database:
         condition: service_healthy
     deploy:
       resources:
