@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import "dotenv/config";
 import { paymentRoutes } from "./payments/payments.controller";
-import { connectToDatabase } from "@repo/shared";
+import { connectToDatabase, getEnv } from "@repo/shared";
 
 const server = Fastify({
   logger: true,
@@ -11,7 +11,7 @@ connectToDatabase();
 
 server.register(paymentRoutes);
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(getEnv("PORT")) || 3000;
 server.listen({ port: PORT }, (err, address) => {
   if (err) {
     server.log.error(err);

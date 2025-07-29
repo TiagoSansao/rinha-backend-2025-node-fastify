@@ -4,6 +4,7 @@ import {
   connectToDatabase,
   QueueName,
   PaymentProcessor,
+  getEnvList,
 } from "@repo/shared";
 import IORedis from "ioredis";
 import "dotenv/config";
@@ -28,12 +29,10 @@ const worker = new Worker(
   QueueName.PAYMENTS,
   async (job: Job) => {
     try {
-      const { PROCESSOR_DEFAULT_URL, PROCESSOR_FALLBACK_URL } = process.env;
-
-      if (!PROCESSOR_DEFAULT_URL || !PROCESSOR_FALLBACK_URL)
-        throw new Error(
-          "Missing PROCESSOR_DEFAULT_URL or PROCESSOR_FALLBACK_URL environment variables.",
-        );
+      const [PROCESSOR_DEFAULT_URL, PROCESSOR_FALLBACK_URL] = getEnvList([
+        "PROCESSOR_DEFAULT_URL",
+        "PROCESSOR_FALLBACK_URL",
+      ]);
 
       const body: PaymentProcessorRequestBody = {
         correlationId: job.data.correlationId,
