@@ -31,16 +31,12 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: senhatop
 
   api01: &api
-    image: d4vz/rinha-backend-2025
+    image: api-rinha-backend-2025:latest
     hostname: api01
     environment:
-      - PORT=3000
-
-      - REDIS_HOST=cache
-      - REDIS_PORT=6379
-
-      - PROCESSOR_DEFAULT_URL=http://payment-processor-default:8080
-      - PROCESSOR_FALLBACK_URL=http://payment-processor-fallback:8080
+      PORT: 3000
+      MONGO_CONN_STRING: mongodb://sansao:senhatop@database:27017
+      MONGO_DB_NAME: paymentsDB
     networks:
       - payment-processor
       - rinha-net
@@ -48,7 +44,7 @@ services:
       cache:
         condition: service_healthy
       database:
-        condition: service_healthy
+        condition: service_started
     deploy:
       resources:
         limits:
@@ -58,6 +54,20 @@ services:
   api02:
     <<: *api
     hostname: api02
+
+  worker:
+    image: worker-rinha-backend-2025:latest
+    hostname: worker01
+    environment:
+      PROCESSOR_DEFAULT_URL: http://localhost:8001
+      PROCESSOR_FALLBACK_URL: http://localhost:8002
+      MONGO_CONN_STRING: mongodb://sansao:senhatop@database
+      MONGO_DB_NAME: paymentsDB
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: "15MB"
 
   lb:
     image: nginx:1.27.0-alpine

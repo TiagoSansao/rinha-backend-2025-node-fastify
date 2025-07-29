@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import "dotenv/config";
 import { paymentRoutes } from "./payments/payments.controller";
-import { connectToDatabase } from "@repo/shared/src";
+import { connectToDatabase } from "@repo/shared";
 
 const server = Fastify({
   logger: true,

@@ -31,3 +31,4 @@ Portanto, decidi fazer a primeira submissão com persistência usando MongoDB.
 - Centralizar .env no monorepo, as environment variables do MongoDB tão duplicadas
 - Criar índices pra consulta no Mongo
 - Remover fila Redis e cada API ter seu próprio worker no mesmo contâiner, isso teria mais performance.
+- Tunar Dockerfiles, tão bem "brutos" e fazendo operações desnecessárias

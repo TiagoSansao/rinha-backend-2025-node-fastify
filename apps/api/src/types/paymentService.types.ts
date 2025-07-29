@@ -1,4 +1,4 @@
-import { PaymentProcessor } from "@repo/shared/src";
+import { PaymentProcessor } from "@repo/shared";
 import { ObjectId } from "mongodb";
 
 interface ProcessedDateQueryCriteria {

@@ -4,7 +4,7 @@ import {
   connectToDatabase,
   QueueName,
   PaymentProcessor,
-} from "@repo/shared/src";
+} from "@repo/shared";
 import IORedis from "ioredis";
 import "dotenv/config";
 import { PaymentProcessorIntegrationError } from "./errors/paymentProcessorIntegrationError";

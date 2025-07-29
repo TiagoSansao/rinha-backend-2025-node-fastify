@@ -1,9 +1,5 @@
 import { Queue } from "bullmq";
-import {
-  PaymentProcessor,
-  QueueName,
-  connectToDatabase,
-} from "@repo/shared/src";
+import { PaymentProcessor, QueueName, connectToDatabase } from "@repo/shared";
 import { Db, Document } from "mongodb";
 import {
   GroupStage,
