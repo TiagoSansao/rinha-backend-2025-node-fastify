@@ -1,5 +1,10 @@
 import { Queue } from "bullmq";
-import { PaymentProcessor, QueueName, connectToDatabase } from "@repo/shared";
+import {
+  PaymentProcessor,
+  QueueName,
+  connectToDatabase,
+  getEnv,
+} from "@repo/shared";
 import { Db, Document } from "mongodb";
 import {
   GroupStage,
@@ -9,7 +14,12 @@ import {
   ProcessedPaymentInfoByProcessor,
 } from "../types/paymentService.types";
 
-const queue = new Queue(QueueName.PAYMENTS);
+const queue = new Queue(QueueName.PAYMENTS, {
+  connection: {
+    host: getEnv("REDIS_HOST"),
+    port: Number(getEnv("REDIS_PORT")),
+  },
+});
 
 async function enqueuePayment(
   correlationId: string,

@@ -5,6 +5,7 @@ import {
   QueueName,
   PaymentProcessor,
   getEnvList,
+  getEnv,
 } from "@repo/shared";
 import IORedis from "ioredis";
 import "dotenv/config";
@@ -19,6 +20,8 @@ interface PaymentProcessorRequestBody {
 
 const connection = new IORedis({
   maxRetriesPerRequest: null,
+  host: getEnv("REDIS_HOST"),
+  port: Number(getEnv("REDIS_PORT")),
 });
 const workerOptions: WorkerOptions = {
   concurrency: 50,

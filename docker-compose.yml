@@ -37,6 +37,8 @@ services:
       PORT: 3000
       MONGO_CONN_STRING: mongodb://sansao:senhatop@database:27017
       MONGO_DB_NAME: paymentsDB
+      REDIS_HOST: cache
+      REDIS_PORT: 6379
     networks:
       - payment-processor
       - rinha-net
@@ -58,16 +60,23 @@ services:
   worker:
     image: worker-rinha-backend-2025:latest
     hostname: worker01
+    networks:
+      - rinha-net
+    depends_on:
+      cache:
+        condition: service_healthy
     environment:
       PROCESSOR_DEFAULT_URL: http://localhost:8001
       PROCESSOR_FALLBACK_URL: http://localhost:8002
       MONGO_CONN_STRING: mongodb://sansao:senhatop@database
       MONGO_DB_NAME: paymentsDB
+      REDIS_HOST: cache
+      REDIS_PORT: 6379
     deploy:
       resources:
         limits:
           cpus: "0.2"
-          memory: "15MB"
+          memory: "50MB"
 
   lb:
     image: nginx:1.27.0-alpine

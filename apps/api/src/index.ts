@@ -12,7 +12,7 @@ connectToDatabase();
 server.register(paymentRoutes);
 
 const PORT = Number(getEnv("PORT")) || 3000;
-server.listen({ port: PORT }, (err, address) => {
+server.listen({ host: "0.0.0.0", port: PORT }, (err, address) => {
   if (err) {
     server.log.error(err);
     process.exit(1);
