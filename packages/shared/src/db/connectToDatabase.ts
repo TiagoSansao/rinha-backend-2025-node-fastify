@@ -3,7 +3,6 @@ import { Db, MongoClient } from "mongodb";
 let client: MongoClient | null = null;
 let database: Db | null = null;
 
-//TODO: see why the hell its returning earlier in API, undefined
 async function connectToDatabase(): Promise<Db> {
   if (database) return database;
 

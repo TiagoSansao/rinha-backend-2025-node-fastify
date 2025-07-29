@@ -4,22 +4,14 @@ import {
   QueueName,
   connectToDatabase,
 } from "@repo/shared/src";
-import { Db } from "mongodb";
-
-interface ProcessedDateQueryCriteria {
-  fromDate?: Date;
-  toDate?: Date;
-}
-
-interface ProcessedPaymentInfoByProcessor {
-  totalAmount: number;
-  totalRequests: number;
-}
-
-interface ProcessedPaymentInfo {
-  default: ProcessedPaymentInfoByProcessor;
-  fallback: ProcessedPaymentInfoByProcessor;
-}
+import { Db, Document } from "mongodb";
+import {
+  GroupStage,
+  MatchStage,
+  ProcessedDateQueryCriteria,
+  ProcessedPaymentInfo,
+  ProcessedPaymentInfoByProcessor,
+} from "../types/paymentService.types";
 
 const queue = new Queue(QueueName.PAYMENTS);
 
@@ -71,7 +63,7 @@ async function queryProcessedPaymentInfoByProcessor(
 ): Promise<ProcessedPaymentInfoByProcessor> {
   const db: Db = await connectToDatabase();
 
-  const pipeline = [
+  const pipeline: (MatchStage | GroupStage)[] = [
     {
       $match: {
         processedBy: paymentProcessor,
@@ -90,22 +82,28 @@ async function queryProcessedPaymentInfoByProcessor(
     processedDateQueryCriteria.fromDate ||
     processedDateQueryCriteria.toDate
   ) {
-    pipeline[0].$match.processedDate = {};
+    const matchStage: MatchStage = pipeline[0] as MatchStage;
+    matchStage.$match.processedDate = {};
 
     if (processedDateQueryCriteria.fromDate)
-      pipeline[0].$match.processedDate.$gte =
+      matchStage.$match.processedDate.$gte =
         processedDateQueryCriteria.fromDate;
     if (processedDateQueryCriteria.toDate)
-      pipeline[0].$match.processedDate.$lt = processedDateQueryCriteria.toDate;
+      matchStage.$match.processedDate.$lt = processedDateQueryCriteria.toDate;
   }
 
-  let queryResponse = db.collection("processedPayments").aggregate(pipeline);
+  const queryResponseAggregationCursor = db
+    .collection("processedPayments")
+    .aggregate(pipeline);
 
-  queryResponse = await queryResponse.toArray();
+  const queryResponseArray: Document[] =
+    await queryResponseAggregationCursor.toArray();
 
   const processedPaymentInfo: ProcessedPaymentInfoByProcessor = {
-    totalAmount: queryResponse[0] ? queryResponse[0].totalAmount : 0,
-    totalRequests: queryResponse[0] ? queryResponse[0].totalEntries : 0,
+    totalAmount: queryResponseArray[0] ? queryResponseArray[0].totalAmount : 0,
+    totalRequests: queryResponseArray[0]
+      ? queryResponseArray[0].totalEntries
+      : 0,
   };
 
   return processedPaymentInfo;

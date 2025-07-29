@@ -15,17 +15,24 @@ interface PaymentRequestBody {
   amount: number;
 }
 
+interface PaymentSummaryQueryParams {
+  from?: string;
+  to?: string;
+}
+
 const paymentRoutes: FastifyPluginAsync = async (
   server: FastifyInstance,
-  options: FastifyPluginOptions,
+  _options: FastifyPluginOptions,
 ) => {
   server.get("/payments-summary", async (request, reply) => {
     try {
+      const queryParams: PaymentSummaryQueryParams =
+        request.query as PaymentSummaryQueryParams;
       const queryCriteria: ProcessedDateQueryCriteria = {};
-      if (request.query) {
-        if (request.query.from)
-          queryCriteria.fromDate = new Date(request.query.from);
-        if (request.query.to) queryCriteria.toDate = new Date(request.query.to);
+      if (queryParams) {
+        if (queryParams.from)
+          queryCriteria.fromDate = new Date(queryParams.from);
+        if (queryParams.to) queryCriteria.toDate = new Date(queryParams.to);
       }
 
       const paymentsInfo: ProcessedPaymentInfo =
