@@ -62,12 +62,13 @@ services:
     hostname: worker01
     networks:
       - rinha-net
+      - payment-processor
     depends_on:
       cache:
         condition: service_healthy
     environment:
-      PROCESSOR_DEFAULT_URL: http://localhost:8001
-      PROCESSOR_FALLBACK_URL: http://localhost:8002
+      PROCESSOR_DEFAULT_URL: http://payment-processor-default:8080
+      PROCESSOR_FALLBACK_URL: http://payment-processor-fallback:8080
       MONGO_CONN_STRING: mongodb://sansao:senhatop@database
       MONGO_DB_NAME: paymentsDB
       REDIS_HOST: cache
@@ -75,8 +76,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.2"
-          memory: "50MB"
+          cpus: "0.5"
+          memory: "100MB"
 
   lb:
     image: nginx:1.27.0-alpine
