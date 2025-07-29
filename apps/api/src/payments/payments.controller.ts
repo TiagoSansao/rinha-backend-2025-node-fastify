@@ -3,7 +3,12 @@ import {
   FastifyPluginAsync,
   FastifyPluginOptions,
 } from "fastify";
-import { enqueuePayment } from "./payments.service";
+import {
+  enqueuePayment,
+  getProcessedPaymentsInfo,
+  ProcessedDateQueryCriteria,
+  ProcessedPaymentInfo,
+} from "./payments.service";
 
 interface PaymentRequestBody {
   correlationId: string;
@@ -14,9 +19,19 @@ const paymentRoutes: FastifyPluginAsync = async (
   server: FastifyInstance,
   options: FastifyPluginOptions,
 ) => {
-  server.get("/payment-summary", async (request, reply) => {
+  server.get("/payments-summary", async (request, reply) => {
     try {
-      reply.code(200).send();
+      const queryCriteria: ProcessedDateQueryCriteria = {};
+      if (request.query) {
+        if (request.query.from)
+          queryCriteria.fromDate = new Date(request.query.from);
+        if (request.query.to) queryCriteria.toDate = new Date(request.query.to);
+      }
+
+      const paymentsInfo: ProcessedPaymentInfo =
+        await getProcessedPaymentsInfo(queryCriteria);
+
+      return reply.code(200).send(paymentsInfo);
     } catch (error) {
       request.log.error(error);
       return reply.send(500);
