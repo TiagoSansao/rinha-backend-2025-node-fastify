@@ -24,36 +24,44 @@ const connection = new IORedis({
   port: Number(getEnv("REDIS_PORT")),
 });
 const workerOptions: WorkerOptions = {
-  concurrency: 50,
+  concurrency: 5,
   connection,
 };
+
+const [PROCESSOR_DEFAULT_URL, PROCESSOR_FALLBACK_URL] = getEnvList([
+  "PROCESSOR_DEFAULT_URL",
+  "PROCESSOR_FALLBACK_URL",
+]);
+
+let shouldUseFallbackProcessor: boolean = false;
 
 const worker = new Worker(
   QueueName.PAYMENTS,
   async (job: Job) => {
     try {
-      const [PROCESSOR_DEFAULT_URL, PROCESSOR_FALLBACK_URL] = getEnvList([
-        "PROCESSOR_DEFAULT_URL",
-        "PROCESSOR_FALLBACK_URL",
-      ]);
-
       const body: PaymentProcessorRequestBody = {
         correlationId: job.data.correlationId,
         amount: job.data.amount,
         requestedAt: new Date().toISOString(),
       };
 
-      console.log(body);
+      const currentProcessorUrl = shouldUseFallbackProcessor
+        ? PROCESSOR_FALLBACK_URL
+        : PROCESSOR_DEFAULT_URL;
 
-      const response = await fetch(`${PROCESSOR_DEFAULT_URL}/payments`, {
+      const response = await fetch(`${currentProcessorUrl}/payments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
 
       if (!response.ok) {
-        // TODO: Depending o the response status code, switch to fallback
-        console.log(response);
+        shouldUseFallbackProcessor = !shouldUseFallbackProcessor;
+
+        console.log(
+          `An error happened while consuming the ${shouldUseFallbackProcessor ? "Fallback" : "Default"} processor, switching to the alternative.`,
+        );
+
         throw new PaymentProcessorIntegrationError(response);
       }
 
@@ -65,6 +73,10 @@ const worker = new Worker(
 
       const database: Db = await connectToDatabase();
       database.collection("processedPayments").insertOne(processedPayment);
+
+      console.log(
+        `Processed payment [id: ${job.data.correlationId}] by ${shouldUseFallbackProcessor ? "Fallback" : "Default"} processor.`,
+      );
     } catch (error: unknown) {
       if (error instanceof PaymentProcessorIntegrationError) throw error;
 
@@ -77,10 +89,6 @@ const worker = new Worker(
 
 worker.on("ready", () => {
   console.log("Worker is ready to process jobs.");
-});
-
-worker.on("completed", (job: Job) => {
-  console.log(`Job [${job.id}] was processed.`);
 });
 
 worker.on("failed", (job?: Job) => {
